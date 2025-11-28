@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xalq Tabobati — Davolash Usullari</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Inter', sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
+h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+.container { max-width: 950px; margin: auto; }
+select, input, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 16px; }
+button { background: #27ae60; color: white; border: none; cursor: pointer; }
+button:hover { background: #219150; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
+.card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; }
+.card:hover { transform: translateY(-5px); }
+.card h2 { color: #27ae60; margin-top: 0; font-size: 18px; }
+.details { display: none; margin-top: 10px; background: #e8f5e9; padding: 12px; border-radius: 6px; line-height: 1.6; font-size: 14px; }
+.ingredient { font-style: italic; color: #34495e; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Xalq Tabobati — Davolash Usullari</h1>
+
+<label for="disease">Kasallikni tanlang:</label>
+<select id="disease">
+<option value="" disabled selected>Tanlang</option>
+<option value="toothache">Tish og‘rig‘i</option>
+<option value="headache">Bosh og‘rig‘i</option>
+<option value="fever">Isitma</option>
+<option value="cold">Shamollash</option>
+</select>
+
+<label for="gender">Jinsni tanlang:</label>
+<select id="gender">
+<option value="" disabled selected>Tanlang</option>
+<option value="male">Erkak</option>
+<option value="female">Ayol</option>
+</select>
+
+<label for="age">Yoshingizni kiriting:</label>
+<input type="number" id="age" placeholder="Masalan: 25" min="1">
+
+<button onclick="showAdvice()">Davolashni ko'rsatish</button>
+
+<div id="cards" class="cards"></div>
+</div>
+
+<script>
+const adviceData = {
+"toothache":{
+"cause":"Tish og‘rig‘i ko‘pincha kariyes, tish go‘shti yallig‘lanishi yoki tish osti infektsiyasi sababli yuzaga keladi.",
+"symptoms":"Og‘riq, shish, ta’m sezishining o‘zgarishi, ba’zan isitma.",
+"male":{"child":[{step:"Iliq tuzli suv bilan chayish",detail:"1 stakan iliq suvga 1 choy qoshiq tuz soling, og‘izni 1 daqiqa chayish.",ingredient:"Tuz: Do‘kon yoki oshxona tuzi"}],"adult":[{step:"Asal va ezilgan bodom aralashmasi",detail:"Og‘riq joyiga 15 daqiqa surish.",ingredient:"Asal va bodom: Mahalliy bozorda"}],"senior":[{step:"Qarag‘ay va lavanta yog‘i bilan massaj",detail:"Og‘riqni kamaytiradi va qon aylanishini yaxshilaydi.",ingredient:"Qarag‘ay va lavanta yog‘i: Aptekadan yoki tabiiy tayyorlash"}]},
+"female":{"child":[{step:"Iliq tuzli suv bilan chayish",detail:"Bakteriyalarni kamaytiradi va og‘riqni yengillashtiradi.",ingredient:"Tuz: Oshxona yoki aptekadan"}],"adult":[{step:"Lavanta yog‘i yoki asal bilan surish",detail:"Og‘riqni yengillashtiradi.",ingredient:"Asal va lavanta yog‘i: Aptekadan"}],"senior":[{step:"Aloe vera yoki zaytun yog‘i bilan massaj",detail:"Yallig‘lanishni kamaytiradi.",ingredient:"Aloe vera va zaytun yog‘i: Bozordan yoki aptekadan"}]}
+},
+"headache":{
+"cause":"Bosh og‘rig‘i stress, uyqusizlik, suv yetishmasligi yoki ortiqcha charchoqdan kelib chiqadi.",
+"symptoms":"Bosh og‘rig‘i, charchoq, ko‘z atrofida og‘riq.",
+"male":{"child":[{step:"Suv ichish",detail:"Dehidratsiyani kamaytiradi.",ingredient:"Suv"}],"adult":[{step:"Yalpiz choyi ichish",detail:"Tinchtiruvchi va yallig‘lanishni kamaytiradi.",ingredient:"Yalpiz: Bozordan"}],"senior":[{step:"Dam olish va uyqu",detail:"Bosh va tanani tiklaydi.",ingredient:"—"}]},
+"female":{"child":[{step:"Suv ichish",detail:"Bosh og‘rig‘ini kamaytiradi.",ingredient:"Suv"}],"adult":[{step:"Lavanta choyi ichish",detail:"Tinchtiruvchi ta’sir ko‘rsatadi.",ingredient:"Lavanta gullari"}],"senior":[{step:"Stressni kamaytirish",detail:"Meditatsiya yoki nafas mashqlari.",ingredient:"—"}]}
+},
+"fever":{
+"cause":"Isitma odatda infektsiya, gripp, shamollash yoki tana immunitetining javobi sifatida yuzaga keladi.",
+"symptoms":"Tana harorati ko‘tarilishi, sovuq sezish, charchoq, bosh og‘rig‘i, terlash.",
+"male":{"child":[{step:"Suvni ko‘p ichish",detail:"Dehidratsiyani oldini oladi.",ingredient:"Suv"},{step:"Iliq sho‘rva ichish",detail:"Sho‘rva tana uchun suyuqlik va oziq modda beradi.",ingredient:"Sho‘rva"}],"adult":[{step:"Zanjabil choyi ichish",detail:"Tananing issiqligini tartibga soladi.",ingredient:"Zanjabil"}],"senior":[{step:"Yengil ovqatlar iste’mol qilish",detail:"Tananing quvvatini oshiradi.",ingredient:"Sabzavot va sho‘rva"}]},
+"female":{"child":[{step:"Suv ichish",detail:"Tananing suvsizlanishini oldini oladi.",ingredient:"Suv"},{step:"Iliq choy ichish",detail:"Tinchtiruvchi ta’sir ko‘rsatadi.",ingredient:"Choy"}],"adult":[{step:"Zanjabil va limon choyi ichish",detail:"Tana issiqligini tartibga soladi.",ingredient:"Zanjabil va limon"},{step:"Suvni ko‘p ichish",detail:"Tananing suvsizlanishini oldini oladi.",ingredient:"Suv"}],"senior":[{step:"Malina yoki yalpiz choyi ichish",detail:"Immunitetni oshiradi.",ingredient:"Malina yoki yalpiz"}]}
+},
+"cold":{
+"cause":"Shamollash ko‘pincha virusli infektsiya, sovuq ob-havo yoki immunitetning pasayishi bilan yuz beradi.",
+"symptoms":"Burun bitishi, yo‘tal, tomoq og‘rishi, bosh og‘rig‘i, charchoq.",
+"male":{"child":[{step:"Burunni tuzli suv bilan chayish",detail:"1 choy qoshiq tuzni 1 stakan iliq suvga aralashtiring.",ingredient:"Tuz va suv"},{step:"Iliq sho‘rva ichish",detail:"Tananing suvsizlanishini oldini oladi.",ingredient:"Sho‘rva"}],"adult":[{step:"Asal va limon choyi ichish",detail:"Tomoqni tinchlantiradi.",ingredient:"Asal va limon"},{step:"Ko‘p dam olish",detail:"Organizmni tiklaydi.",ingredient:"—"}],"senior":[{step:"Burunni iliq suv bilan chayish",detail:"Burun yo‘llarini tozalaydi.",ingredient:"Suv va tuz"},{step:"Yengil sho‘rva ichish",detail:"Tananing quvvatini oshiradi.",ingredient:"Sho‘rva"}]},
+"female":{"child":[{step:"Burunni chayish",detail:"Infektsiyani kamaytiradi.",ingredient:"Tuzli suv"},{step:"Iliq sho‘rva ichish",detail:"Tananing suvsizlanishini oldini oladi.",ingredient:"Sho‘rva"},{step:"Dam olish",detail:"Organizmni tiklaydi.",ingredient:"—"}],"adult":[{step:"Asal va limon choyi ichish",detail:"Tomoqni tinchlantiradi.",ingredient:"Asal va limon"},{step:"Issiq sho‘rva ichish",detail:"Tana haroratini normallashtiradi.",ingredient:"Sho‘rva"},{step:"Dam olish va suv ichish",detail:"Sog‘ayishni tezlashtiradi.",ingredient:"Suv"}],"senior":[{step:"Burunni iliq suv bilan chayish",detail:"Burun yo‘llarini tozalaydi.",ingredient:"Tuz va suv"},{step:"Yengil sho‘rva ichish",detail:"Tananing quvvatini oshiradi.",ingredient:"Sho‘rva"},{step:"Dam olish va tana haroratini saqlash",detail:"Sog‘ayishni tezlashtiradi.",ingredient:"—"}]}
+};
+
+function showAdvice(){
+	const disease=document.getElementById("disease").value;
+	const gender=document.getElementById("gender").value;
+	const age=parseInt(document.getElementById("age").value);
+	const cardsDiv=document.getElementById("cards");
+	cardsDiv.innerHTML='';
+
+	if(!disease || !gender || isNaN(age)){
+		alert("Iltimos, kasallik, jins va yoshni to‘liq kiriting!");
+		return;
+	}
+
+	const ageGroup = age <= 12 ? "child" : age >= 60 ? "senior" : "adult";
+	const data = adviceData[disease];
+	if(!data){ alert("Tanlangan kasallik uchun ma'lumot mavjud emas!"); return; }
+
+	const genderBucket = data[gender] || {};
+	const steps = genderBucket[ageGroup] || [];
+
+	const causeCard = document.createElement("div");
+	causeCard.className="card";
+	causeCard.innerHTML=`<h2>🔹 Sabablar</h2><div class="details" style="display:block">${data.cause}</div>`;
+	cardsDiv.appendChild(causeCard);
+
+	const symptomCard = document.createElement("div");
+	symptomCard.className="card";
+	symptomCard.innerHTML=`<h2>🔹 Belgilar</h2><div class="details" style="display:block">${data.symptoms}</div>`;
+	cardsDiv.appendChild(symptomCard);
+
+	steps.forEach((s,idx)=>{
+		const stepCard=document.createElement("div");
+		stepCard.className="card";
+		stepCard.innerHTML=`<h2>🌿 Davolash ${idx+1}: ${s.step}</h2>
+		<div class="details"><p>${s.detail}</p><p class="ingredient"><strong>Ingredient yoki tayyorlash:</strong> ${s.ingredient}</p></div>`;
+		stepCard.onclick = ()=> {
+			const d=stepCard.querySelector(".details");
+			d.style.display = d.style.display==="block"?"none":"block";
+		};
+		cardsDiv.appendChild(stepCard);
+	});
+}
+</script>
+</body>
+</html>
